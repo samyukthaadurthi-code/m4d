@@ -172,6 +172,54 @@ def templates(handle):
             ],
         },
 
+        # --- festival greeting ------------------------------------------------
+        # Tamil first: these are Madurai buyers and brokers, and the greeting
+        # they actually use is the Tamil one. No variables — ten of the
+        # contacts have no name on file, and a template with nothing to
+        # substitute is also the quickest kind to review.
+        #
+        # The closing line is the only one that touches the business, and it
+        # does it as a wish rather than a pitch: a land company hoping you
+        # spend next Deepavali in a house of your own.
+        {
+            "name": "diwali_2026_v2",
+            "category": "MARKETING",
+            "language": LANG,
+            "components": [
+                # No emoji in the header: Meta rejects it outright — "the message
+                # header can't have any new lines, formatting characters, emojis
+                # or asterisks". The lamp moves into the body instead.
+                {"type": "HEADER", "format": "TEXT",
+                 "text": "\u0b87\u0ba9\u0bbf\u0baf \u0ba4\u0bc0\u0baa\u0bbe\u0bb5\u0bb3\u0bbf \u0ba8\u0bb2\u0bcd\u0bb5\u0bbe\u0bb4\u0bcd\u0ba4\u0bcd\u0ba4\u0bc1\u0b95\u0bcd\u0b95\u0bb3\u0bcd"},
+                {"type": "BODY",
+                 "text": "\U0001fa94 Happy Diwali from all of us at MRC Landmarks \u2728\n\n"
+                         "May your home be full of light, sweets and the people you love.\n\n"
+                         "\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0ba4\u0bc0\u0baa\u0bbe\u0bb5\u0bb3\u0bbf \u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b9a\u0bc6\u0bbe\u0ba8\u0bcd\u0ba4 \u0bb5\u0bc0\u0b9f\u0bcd\u0b9f\u0bbf\u0bb2\u0bcd \u0b85\u0bae\u0bc8\u0baf\u0b9f\u0bcd\u0b9f\u0bc1\u0bae\u0bcd! \U0001f3e1"},
+                {"type": "FOOTER", "text": "MRC Landmarks"},
+            ],
+        },
+
+        # --- festival greeting, English only ----------------------------------
+        # A second ticket in the review queue. The Tamil version sat PENDING for
+        # seventeen hours, almost certainly because non-Latin script and emoji
+        # send a template to a human reviewer. This one says the same thing with
+        # nothing to route it that way, so it should clear automatically.
+        # Whichever is approved first is the one that goes out; if both clear,
+        # the Tamil one wins.
+        {
+            "name": "diwali_2026_en",
+            "category": "MARKETING",
+            "language": LANG,
+            "components": [
+                {"type": "HEADER", "format": "TEXT", "text": "Happy Diwali from MRC Landmarks"},
+                {"type": "BODY",
+                 "text": "\U0001fa94 Wishing you and your family a very happy Deepavali \u2728\n\n"
+                         "May your home be full of light, sweets and the people you love.\n\n"
+                         "And may the next Deepavali be in a home of your own. \U0001f3e1"},
+                {"type": "FOOTER", "text": "MRC Landmarks"},
+            ],
+        },
+
         # --- internal alert to the sales desk -------------------------------
         {
             "name": "lead_alert",

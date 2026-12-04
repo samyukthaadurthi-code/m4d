@@ -115,15 +115,37 @@ export async function runChecks(): Promise<Check[]> {
     check("The website", reachable("https://mrclandmarks.com")),
     check("The forms and inbox", reachable("https://forms.mrclandmarks.com/register")),
 
+    // Ask her an actual question rather than checking the key.
+    //
+    // This used to call /auth/key, which only proves the key is valid. The model
+    // behind it was retired and every real answer 404d for eight days while this
+    // check reported "answering" every morning. A health check that passes while
+    // the thing it watches is dead is worse than no check at all. One tiny
+    // completion a day costs a fraction of a paisa.
     check("Thamarai the assistant", async () => {
       if (!process.env.OPENROUTER_API_KEY) throw new Error("the assistant's key is not set");
-      const res = await fetch("https://openrouter.ai/api/v1/auth/key", {
-        headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          "Content-Type": "application/json",
+        },
         cache: "no-store",
+        body: JSON.stringify({
+          model: process.env.CHAT_MODEL || "google/gemini-2.5-flash-lite",
+          messages: [{ role: "user", content: "Reply with the single word: ok" }],
+          max_tokens: 5,
+        }),
       });
+      const data = await res.json();
       if (res.status === 401) throw new Error("the assistant's key has been rejected — she cannot answer anyone");
-      if (!res.ok) throw new Error(`the assistant's provider answered ${res.status}`);
-      return "answering";
+      if (!res.ok) {
+        throw new Error(`she cannot answer: ${data?.error?.message ?? `provider returned ${res.status}`}`);
+      }
+      if (!data?.choices?.[0]?.message?.content) {
+        throw new Error("she returned an empty answer — customers are getting the holding message");
+      }
+      return "answered a test question";
     }),
   ]);
 }

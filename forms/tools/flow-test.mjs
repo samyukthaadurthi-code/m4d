@@ -134,7 +134,8 @@ async function fire() {
   // 2. Channel-partner application against that registration.
   if (cpId) {
     await post("/api/cp", {
-      unique_id: cpId, pan: "PAFPS2230R", gst: "", rera_id: "",
+      unique_id: cpId, pan: "PAFPS2230R",
+    pincode: "625016", gst: "", rera_id: "",
       team_size: "Just me", monthly_closures: "2-4",
       notes: "Full flow test", consent: "yes",
     });
@@ -143,7 +144,8 @@ async function fire() {
   // 3. Site visit, attributed to that partner so the lookup path runs too.
   await post("/api/visit", {
     source: "online", lang: "en",
-    visitor_name: ID.name, visitor_mobile: ID.mobile, visitor_email: ID.email,
+    visitor_name: ID.name, visitor_mobile: ID.mobile,
+    visitor_whatsapp: ID.whatsapp, visitor_email: ID.email,
     visitor_location: "Madurai",
     referred_by_cp: cpId ? "Yes" : "No", cp_id: cpId ?? "",
     plot_preference: "Corner plot facing the park",

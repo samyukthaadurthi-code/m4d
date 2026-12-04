@@ -4,7 +4,11 @@ import { MRC_KNOWLEDGE } from "@/lib/mrc-knowledge";
 
 export type Msg = { role: "user" | "assistant"; content: string };
 
-const MODEL = process.env.CHAT_MODEL || "google/gemini-2.5-flash";   // clean Tamil, cheap; override with CHAT_MODEL
+// Retired by OpenRouter at the end of November 2026 — "no provider serves
+// this model anymore" — which 404d every call and left 80 customers reading
+// "the assistant is busy" over eight days. Same family, still clean Tamil,
+// cheaper. Override with CHAT_MODEL.
+const MODEL = process.env.CHAT_MODEL || "google/gemini-2.5-flash-lite";
 
 export const AGENT = "Thamarai";   // thamarai = lotus, the MRC mark
 export const CALL_NUMBER = "+91 95144 39555";
