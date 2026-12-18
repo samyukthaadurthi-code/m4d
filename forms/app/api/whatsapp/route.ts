@@ -77,6 +77,36 @@ const SITE = "https://forms.mrclandmarks.com";
  */
 const WANTS_BADGE = /\b(badge|pass|entry|my\s*id)\b/i;
 
+/**
+ * "Reply VISIT to book your Sunday site visit" — the weekend campaign's call
+ * to action, so it has to land as a booking rather than as small talk.
+ *
+ * Deliberately only the word on its own, or an obvious booking phrase. Someone
+ * who writes "where is the site, I want to visit?" is asking a question first,
+ * and the assistant answers that better than a canned reply would.
+ */
+const WANTS_VISIT = /^\s*(visit|site\s*visit|book\s*(a\s*)?(site\s*)?visit|visit\s*booking)\b[\s!.]*$/i;
+
+async function visitReply(from: string, out: Entry[]) {
+  const text =
+    `Thank you! We will keep a slot for you at ANANTAA, Othakadai — 3 minutes from Madurai High Court.\n\n` +
+    `Please tell us the time that suits you and we will arrange a free cab to bring you to the site.\n\n` +
+    `You can also book directly here: ${SITE}/visit\n\n` +
+    `Or call us on 95144 39555.`;
+  out.push({ dir: "out", by: AGENT, text });
+  await sendText(from, text);
+
+  // Someone answering the campaign's call to action is the warmest lead it
+  // produces. The desk hears about it now, not when somebody opens the inbox.
+  const mobile = from.replace(/\D/g, "").slice(-10);
+  await notifySales(`Site visit requested on WhatsApp: ${mobile}`, {
+    Mobile: mobile,
+    Asked: "Replied VISIT to the weekend campaign",
+    Channel: "WhatsApp",
+    Inbox: `${SITE}/inbox`,
+  }).catch((err) => console.error("[whatsapp] visit alert failed:", err));
+}
+
 async function badgeReply(from: string, out: Entry[]): Promise<boolean> {
   if (!sheetsConfigured()) return false;
   const mobile = from.replace(/\D/g, "").slice(-10);
@@ -251,6 +281,19 @@ export async function POST(req: Request) {
       }
     } catch (err) {
       console.error("[whatsapp] badge lookup failed:", err);
+    }
+  }
+
+  // The weekend campaign's call to action. Answered directly, because a canned
+  // booking reply beats the assistant improvising around one word.
+  if (WANTS_VISIT.test(text)) {
+    thread(from).greeted = true;
+    try {
+      await visitReply(from, out);
+      await keep(from, out, current);
+      return ok();
+    } catch (err) {
+      console.error("[whatsapp] visit reply failed:", err);
     }
   }
 

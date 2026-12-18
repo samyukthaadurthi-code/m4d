@@ -220,6 +220,31 @@ def templates(handle):
             ],
         },
 
+        # --- weekend site-visit campaign ---------------------------------------
+        # The date is a parameter and the picture is supplied at send time, so
+        # this one template serves every weekend: new creative, new date, no
+        # fresh approval to wait on. A template with "20 December" written into
+        # it would have been good for one Sunday.
+        {
+            "name": "anantaa_weekend_visit",
+            "category": "MARKETING",
+            "language": LANG,
+            "components": [
+                {"type": "HEADER", "format": "IMAGE", "example": {"header_handle": [handle]}},
+                {"type": "BODY",
+                 "text": "This Sunday, make a plan that brings you closer to owning your dream property! \U0001f3e1\n\n"
+                         "Visit *ANANTAA by MRC Landmarks* \u2014 a premium plotted township in Othakadai, Madurai.\n\n"
+                         "\U0001f4c5 *{{1}}*\n"
+                         "\U0001f4cd *3 Mins from Madurai High Court*\n"
+                         "\U0001f695 *Free Cab Available for Site Visits*\n\n"
+                         "Make your weekend count!\n\n"
+                         "\U0001f4de *95144 39555*\n\n"
+                         "Reply *VISIT* to book your Sunday site visit.",
+                 "example": {"body_text": [["Sunday, 20 December"]]}},
+                {"type": "FOOTER", "text": "MRC Landmarks"},
+            ],
+        },
+
         # --- internal alert to the sales desk -------------------------------
         {
             "name": "lead_alert",
