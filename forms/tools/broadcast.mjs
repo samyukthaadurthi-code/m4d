@@ -132,7 +132,30 @@ async function alreadySent(api, marker) {
  * whole broadcast part-way, which is the worst outcome: some people greeted,
  * some not, and no clear record of which.
  */
-async function send(to, name, tries = 3) {
+/**
+ * What a template needs filled in before it can be sent.
+ *
+ * Read off the template itself rather than trusted to the command line: this
+ * one carries a picture and a date, and a send that quietly dropped either
+ * would reach five hundred people as a bare paragraph with "{{1}}" in it.
+ */
+function requirements(tpl) {
+  const comps = tpl.components ?? [];
+  const header = comps.find((c) => c.type === "HEADER");
+  const body = comps.find((c) => c.type === "BODY");
+  const params = new Set([...(body?.text ?? "").matchAll(/\{\{(\d+)\}\}/g)].map((m) => m[1]));
+  return { image: header?.format === "IMAGE", params: params.size };
+}
+
+function components(tpl, image, params) {
+  const need = requirements(tpl);
+  const out = [];
+  if (need.image) out.push({ type: "header", parameters: [{ type: "image", image: { link: image } }] });
+  if (need.params) out.push({ type: "body", parameters: params.map((text) => ({ type: "text", text })) });
+  return out;
+}
+
+async function send(to, name, tries = 3, parts = []) {
   for (let i = 1; ; i++) {
     try {
       const res = await fetch(`${GRAPH}/${PHONE_ID}/messages`, {
@@ -143,8 +166,7 @@ async function send(to, name, tries = 3) {
           messaging_product: "whatsapp",
           to: `91${to}`,
           type: "template",
-          // This template carries no variables, so it needs no components.
-          template: { name, language: { code: "en" } },
+              template: { name, language: { code: "en" }, ...(parts.length ? { components: parts } : {}) },
         }),
       });
       const data = await res.json();
@@ -194,6 +216,9 @@ const doSend = process.argv.includes("--send");
 const watch = process.argv.includes("--watch");
 const extra = (arg("--add") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const skip = new Set((arg("--skip") ?? "").split(",").map((s) => ten(s.trim())).filter(Boolean));
+const image = arg("--image");
+const params = (arg("--param") ?? "").split("|").map((s) => s.trim()).filter(Boolean);
+const newest = Number(arg("--newest") || 0);
 
 const api = await sheets();
 
@@ -233,12 +258,30 @@ if (!tpl) {
 }
 const name = tpl.name;
 
+const need = requirements(tpl);
+if (need.image && !image) {
+  console.log(`${name} has a picture in its header. Pass --image <public url>. Nothing sent.`);
+  process.exit(1);
+}
+if (need.params !== params.length) {
+  console.log(`${name} takes ${need.params} parameter(s); ${params.length} given. Pass --param "a|b". Nothing sent.`);
+  process.exit(1);
+}
+
 const text = rendered(tpl);
 const done = await alreadySent(api, text.slice(0, 40));
 let list = (await recipients(api, extra)).filter((p) => !done.has(p.mobile) && !skip.has(p.mobile));
 if (skip.size) console.log(`${skip.size} excluded by --skip.`);
 
 if (done.size) console.log(`${done.size} already had this; skipping them.`);
+if (newest) {
+  const order = new Map((await api.get("/values/WA_Threads!A1:H3000")).values.slice(1)
+    .map((r) => [ten(r[0]), r[2] || ""]));
+  list.sort((a, b) => (order.get(b.mobile) ?? "").localeCompare(order.get(a.mobile) ?? ""));
+  console.log(`newest ${newest} of ${list.length}, most recently active first.`);
+  list = list.slice(0, newest);
+}
+
 if (list.length > DAILY_CAP) {
   console.log(`${list.length} recipients is over Meta's ${DAILY_CAP}-a-day limit. Sending the first ${DAILY_CAP}; re-run tomorrow for the rest.`);
   list = list.slice(0, DAILY_CAP);
@@ -255,7 +298,7 @@ const sent = [];
 let failed = 0;
 for (const p of list) {
   try {
-    await send(p.mobile, name);
+    await send(p.mobile, name, 3, components(tpl, image, params));
     sent.push(p);
     console.log(`   sent ${(p.name || "(no name)").padEnd(18)} ${p.mobile}`);
   } catch (e) {
