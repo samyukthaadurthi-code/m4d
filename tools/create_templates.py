@@ -245,6 +245,42 @@ def templates(handle):
             ],
         },
 
+        # --- New Year greeting, carries the launch price ------------------------
+        {
+            "name": "anantaa_new_year_2027",
+            "category": "MARKETING",
+            "language": LANG,
+            "components": [
+                {"type": "HEADER", "format": "IMAGE", "example": {"header_handle": [handle]}},
+                {"type": "BODY",
+                 "text": "Happy New Year 2027!\n\n"
+                         "May this be the year you own a piece of Madurai.\n\n"
+                         "Warm wishes from MRC Landmarks."},
+                {"type": "FOOTER", "text": "MRC Landmarks"},
+            ],
+        },
+
+        # --- the launch offer ----------------------------------------------------
+        # Price and deadline are parameters, not prose: the rate moves and the
+        # date passes, and neither should cost another approval.
+        {
+            "name": "anantaa_offer_price",
+            "category": "MARKETING",
+            "language": LANG,
+            "components": [
+                {"type": "HEADER", "format": "IMAGE", "example": {"header_handle": [handle]}},
+                {"type": "BODY",
+                 "text": "Big dreams. A better price.\n\n"
+                         "\U0001f4cd ANANTAA, Othakadai, Madurai\n"
+                         "Special Offer Price: *{{1}}*\n"
+                         "Valid until *{{2}}*.\n\n"
+                         "\U0001f698 Free cab pickup & drop for site visits.\n"
+                         "\U0001f4de 95144 39555",
+                 "example": {"body_text": [["\u20b93,333/sq.ft.", "21 January 2027"]]}},
+                {"type": "FOOTER", "text": "MRC Landmarks"},
+            ],
+        },
+
         # --- internal alert to the sales desk -------------------------------
         {
             "name": "lead_alert",
